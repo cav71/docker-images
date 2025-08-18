@@ -1,4 +1,6 @@
-FROM debian:bookworm-slim AS banking-built
+FROM debian:bookworm-slim AS built
+
+ENV IMAGE=bookworm
 
 # --platform linux/arm/v8 => TARGETOS=linux, TARGETARCH=arm, TARGETVARIANT=v8, LIB=lib
 # --platform linux/amd64  => TARGETOS=linux, TARGETARCH=amd64, TARGETVARIANT=, LIB=lib64
@@ -6,7 +8,6 @@ ARG TARGETOS TARGETARCH TARGETVARIANT
 ENV TARGETOS=${TARGETOS} TARGETARCH=${TARGETARCH} TARGETVARIANT=${TARGETVARIANT}
 ENV LIB=${TARGETARCH#amd}
 ENV LIB=lib${LIB#arm}
-ENV IMAGE=bookworm
 
 RUN apt update
  

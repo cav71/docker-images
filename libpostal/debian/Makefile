@@ -1,5 +1,7 @@
 # make build
 IMAGE := libpostal.builder
+IMAGE1 := libpostal.python
+IMAGE2 := cavallo71/postal.demo
 PLATFORM := --platform linux/amd64 
 RWD := /project
 MOUNT := -v $(PWD):$(RWD) -w $(RWD)
@@ -21,11 +23,19 @@ build: image  ## create libpostal tarball
 
 .PHONY: run
 run:  ## run builder image
-	docker run --rm -ti $(USER) $(MOUNT) $(PLATFORM) $(IMAGE) bash
+	docker run --rm -ti $(USER) $(MOUNT) $(PLATFORM) --entrypoint bash $(IMAGE2)
 
-.PHONY: run-root
-run-root:  ## run builder image as root
-	docker run --rm -ti $(MOUNT) $(PLATFORM) $(IMAGE) bash
+.PHONY: python-image
+python-image:
+	docker buildx build $(PLATFORM) -t $(IMAGE1) -f Dockerfile.python .
+
+.PHONY: python
+python: python-image  ## build python wheel
+	docker run --rm -ti $(USER) $(MOUNT) $(PLATFORM) $(IMAGE1) ./build.pypostal.sh build
+
+.PHONY: demo
+demo:
+	docker buildx build $(PLATFORM) -t $(IMAGE2) -f Dockerfile.demo .
 
 .PHONY: clean
 clean:  ## clean build artifacts

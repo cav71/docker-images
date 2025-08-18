@@ -1,0 +1,28 @@
+FROM debian:bookworm-slim AS built
+FROM python:3.11.11-bookworm AS python
+
+ENV IMAGE=bookworm
+
+# --platform linux/arm/v8 => TARGETOS=linux, TARGETARCH=arm, TARGETVARIANT=v8, LIB=lib
+# --platform linux/amd64  => TARGETOS=linux, TARGETARCH=amd64, TARGETVARIANT=, LIB=lib64
+ARG TARGETOS TARGETARCH TARGETVARIANT
+ENV TARGETOS=${TARGETOS} TARGETARCH=${TARGETARCH} TARGETVARIANT=${TARGETVARIANT}
+ENV LIB=${TARGETARCH#amd}
+ENV LIB=lib${LIB#arm}
+
+RUN echo "PS1=\"🆘 root@docker:\\w # \"" >> /root/.bashrc
+RUN echo "PS1=\"✅ localuser@docker:\\w \$ \"" >> /etc/bash.bashrc
+
+RUN apt update
+
+COPY build/libpostal.bookworm.amd64.20250716.019f9ae_1-2_all.deb .
+RUN apt install --yes \
+    ./libpostal.bookworm.amd64.20250716.019f9ae_1-2_all.deb
+RUN rm ./libpostal.bookworm.amd64.20250716.019f9ae_1-2_all.deb
+
+RUN python3 -m venv /venv
+COPY build/${IMAGE}/postal-1.1.10-cp311-cp311-linux_x86_64.whl .
+RUN /venv/bin/pip install postal-1.1.10-cp311-cp311-linux_x86_64.whl
+RUN rm postal-1.1.10-cp311-cp311-linux_x86_64.whl
+
+ENTRYPOINT ["/venv/bin/python"]
